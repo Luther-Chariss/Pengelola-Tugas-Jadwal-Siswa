@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengelola Tugas & Jadwal Siswa</title>
+    <!-- Bootstrap CSS untuk styling modern -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #dddddd 0%, #d1d1d1 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        body.dark-mode {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: #ecf0f1;
+        }
+        .container {
+            max-width: 800px;
+            margin-top: 50px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        body.dark-mode .card {
+            background: #34495e;
+            color: #ecf0f1;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 20px;
+            transition: background 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #ee5a24, #ff6b6b);
+        }
+        .task-item {
+            background: #fff;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        body.dark-mode .task-item {
+            background: #2c3e50;
+            color: #ecf0f1;
+        }
+        .task-item.low {
+            border-left: 5px solid #28a745;
+        }
+        .task-item.medium {
+            border-left: 5px solid #ffc107;
+        }
+        .task-item.high {
+            border-left: 5px solid #dc3545;
+        }
+        .task-item.mepet {
+            background: linear-gradient(45deg, #ffcccc, #ff9999);
+            border-left: 5px solid #ff0000;
+            animation: pulse 2s infinite;
+        }
+        body.dark-mode .task-item.mepet {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+        .task-item.overdue {
+            background: linear-gradient(45deg, #8b0000, #a52a2a);
+            color: #fff;
+        }
+        body.dark-mode .task-item.overdue {
+            background: linear-gradient(45deg, #8b0000, #a52a2a);
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 0, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+        }
+        .completed {
+            text-decoration: line-through;
+            color: #888;
+        }
+        body.dark-mode .completed {
+            color: #bdc3c7;
+        }
+        .delete-btn {
+            background: #dc3545;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        .form-control {
+            border-radius: 10px;
+        }
+        .form-label {
+            font-weight: 600;
+        }
+        .progress-bar {
+            height: 20px;
+            border-radius: 10px;
+        }
+        .filter-sort {
+            margin-bottom: 20px;
+        }
+        .dark-mode-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="btn btn-secondary dark-mode-toggle" id="darkModeToggle"><i class="fas fa-moon"></i> Dark Mode</button>
+        <div class="card p-4 mb-4">
+            <h1 class="text-center mb-4"><i class="fas fa-tasks"></i> Pengelola Tugas & Jadwal Siswa</h1>
+            <div class="mb-3">
+                <div class="progress">
+                    <div class="progress-bar bg-success" id="progressBar" role="progressbar" style="width: 0%"></div>
+                </div>
+                <small>Progress Penyelesaian: <span id="progressText">0%</span></small>
+            </div>
+            <form id="taskForm">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="subject" class="form-label"><i class="fas fa-book"></i> Mata Pelajaran:</label>
+                        <select class="form-control" id="subject" required>
+                            <option value="">Pilih Mata Pelajaran</option>
+                            <option value="Matematika">Matematika</option>
+                            <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                            <option value="Bahasa Inggris">Bahasa Inggris</option>
+                            <option value="IPA">IPA</option>
+                            <option value="IPS">IPS</option>
+                            <option value="Fisika">Fisika</option>
+                            <option value="Kimia">Kimia</option>
+                            <option value="Biologi">Biologi</option>
+                            <option value="Sejarah Indonesia">Sejarah Indonesia</option>
+                            <option value="PPKn">PPKn</option>
+                            <option value="Informatika">Informatika</option>
+                            <option value="Seni Budaya">Seni Budaya</option>
+                            <option value="PJOK">PJOK</option>
+                            <option value="Prakarya">Prakarya</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="deadline" class="form-label"><i class="fas fa-calendar-alt"></i> Deadline:</label>
+                        <input type="date" class="form-control" id="deadline" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="priority" class="form-label"><i class="fas fa-exclamation-triangle"></i> Prioritas:</label>
+                        <select class="form-control" id="priority" required>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-plus"></i> Tambah Tugas</button>
+            </form>
+        </div>
+        
+        <div class="card p-4 mb-4">
+            <h3 class="mb-3"><i class="fas fa-filter"></i> Filter & Sortir</h3>
+            <div class="row filter-sort">
+                <div class="col-md-4">
+                    <label for="statusFilter" class="form-label">Status:</label>
+                    <select class="form-control" id="statusFilter">
+                        <option value="all">Semua</option>
+                        <option value="completed">Selesai</option>
+                        <option value="pending">Belum Selesai</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="subjectFilter" class="form-label">Mata Pelajaran:</label>
+                    <select class="form-control" id="subjectFilter">
+                        <option value="all">Semua</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="sortBy" class="form-label">Sortir:</label>
+                    <select class="form-control" id="sortBy">
+                        <option value="deadline">Deadline Terdekat</option>
+                        <option value="none">Tidak Ada</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div id="taskList"></div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const taskForm = document.getElementById('taskForm');
+        const taskList = document.getElementById('taskList');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const statusFilter = document.getElementById('statusFilter');
+        const subjectFilter = document.getElementById('subjectFilter');
+        const sortBy = document.getElementById('sortBy');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let darkMode = localStorage.getItem('darkMode') === 'true';
+
+        // Toggle Dark Mode
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            document.body.classList.toggle('dark-mode', darkMode);
+            localStorage.setItem('darkMode', darkMode);
+            darkModeToggle.innerHTML = darkMode ? '<i class="fas fa-sun"></i> Light Mode' : '<i class="fas fa-moon"></i> Dark Mode';
+        }
+        darkModeToggle.addEventListener('click', toggleDarkMode);
+        if (darkMode) {
+            document.body.classList.add('dark-mode');
+            darkModeToggle.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+        }
+
+        // Update Progress Bar
+        function updateProgress() {
+            const completed = tasks.filter(task => task.completed).length;
+            const total = tasks.length;
+            const percentage = total > 0 ? (completed / total) * 100 : 0;
+            progressBar.style.width = `${percentage}%`;
+            progressText.textContent = `${Math.round(percentage)}%`;
+        }
+
+        // Update Subject Filter Options
+        function updateSubjectFilter() {
+            const subjects = [...new Set(tasks.map(task => task.subject))];
+            subjectFilter.innerHTML = '<option value="all">Semua</option>';
+            subjects.forEach(subject => {
+                const option = document.createElement('option');
+                option.value = subject;
+                option.textContent = subject;
+                subjectFilter.appendChild(option);
+            });
+        }
+
+        // Render Tasks with Filters and Sorting
+        function renderTasks() {
+            let filteredTasks = tasks.slice();
+
+            // Filter by status
+            const status = statusFilter.value;
+            if (status === 'completed') {
+                filteredTasks = filteredTasks.filter(task => task.completed);
+            } else if (status === 'pending') {
+                filteredTasks = filteredTasks.filter(task => !task.completed);
+            }
+
+            // Filter by subject
+            const subject = subjectFilter.value;
+            if (subject !== 'all') {
+                filteredTasks = filteredTasks.filter(task => task.subject === subject);
+            }
+
+            // Sort by deadline
+            if (sortBy.value === 'deadline') {
+                filteredTasks.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+            }
+
+            taskList.innerHTML = '';
+            filteredTasks.forEach((task) => {
+                const today = new Date();
+                const deadline = new Date(task.deadline);
+                const diffTime = deadline - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                // Fallback for priority if 
+                const priority = task.priority || 'low';
+                const priorityDisplay = priority.charAt(0).toUpperCase() + priority.slice(1);
+                
+                const taskItem = document.createElement('div');
+                taskItem.className = `task-item ${priority} ${diffDays <= 1 && diffDays > 0 ? 'mepet' : ''} ${diffDays < 0 ? 'overdue' : ''}`;
+                
+                taskItem.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <input type="checkbox" class="form-check-input me-3" ${task.completed ? 'checked' : ''} onchange="toggleComplete(${tasks.indexOf(task)})">
+                        <span class="${task.completed ? 'completed' : ''}"><strong>${task.subject}</strong> - Deadline: ${task.deadline} - Prioritas: ${priorityDisplay} ${diffDays < 0 ? '<i class="fas fa-exclamation-triangle text-warning"></i>' : ''}</span>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTask(${tasks.indexOf(task)})"><i class="fas fa-trash"></i></button>
+                `;
+                taskList.appendChild(taskItem);
+            });
+            updateProgress();
+            updateSubjectFilter();
+        }
+
+        function addTask(subject, deadline, priority) {
+            // Fallback for priority
+            priority = priority || 'low';
+            tasks.push({ subject, deadline, priority, completed: false });
+            console.log('Tugas ditambahkan:', { subject, deadline, priority }); // Debug
+            saveTasks();
+            renderTasks();
+        }
+
+        function toggleComplete(index) {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        }
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const subject = document.getElementById('subject').value;
+            const deadline = document.getElementById('deadline').value;
+            const priority = document.getElementById('priority').value;
+            addTask(subject, deadline, priority);
+            // Reset filters to "all" after adding task
+            statusFilter.value = 'all';
+            subjectFilter.value = 'all';
+            sortBy.value = 'deadline';
+            taskForm.reset();
+        });
+
+        // Event listeners for filters
+        statusFilter.addEventListener('change', renderTasks);
+        subjectFilter.addEventListener('change', renderTasks);
+        sortBy.addEventListener('change', renderTasks);
+
+        renderTasks();
+    </script>
+</body>
+</html>
